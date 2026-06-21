@@ -30,7 +30,7 @@ from datetime import datetime, timezone, timedelta
 st.set_page_config(
     page_title="CabalScan",
     page_icon="📡",
-    layout="centered",
+    layout="wide",
 )
 
 st.markdown("""
@@ -45,7 +45,9 @@ html, body, [class*="css"] {
 .main .block-container {
     background-color: #F5EFE4 !important;
     padding-top: 1.5rem !important;
-    max-width: 860px !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    max-width: 100% !important;
 }
 
 /* ── Sidebar ── */
