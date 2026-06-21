@@ -1,15 +1,15 @@
 """
-Solana Wallet Intelligence
-===========================
-Five-tab Streamlit app — deploy free on Streamlit Community Cloud.
+CabalScan — Crypto Market Scanner
+===================================
+Solana wallet intelligence app — deploy free on Streamlit Community Cloud.
 
-Tab 1 — Cohort Analyzer:     classify holders by total wallet net worth
-Tab 2 — Whale Overlap:       find what tokens the big wallets currently share
-Tab 3 — Recent Acquisitions: what have whales/sharks actually bought in last N days
-Tab 4 — Watchlist:           scan your personal preset list of wallets for recent buys
-Tab 5 — Common Holders:      find wallets that appear on both of two holder CSVs
-Tab 6 — Whale Pressure:      scan top holders of a coin and score net buy/sell conviction
-Tab 7 — Wallet PnL:          realized + unrealized PnL for any wallet, all-time & 30d
+Tab 1 — Cohort Analyzer:  classify holders by total wallet net worth
+Tab 2 — Whale Overlap:    find what tokens the big wallets currently share
+Tab 3 — Recent Buys:      what have whales/sharks actually bought in last N days
+Tab 4 — Watchlist:        scan your personal preset list of wallets for recent buys
+Tab 5 — Common Holders:   find wallets that appear on both of two holder CSVs
+Tab 6 — Whale Pressure:   scan top holders of a coin and score net buy/sell conviction
+Tab 7 — Wallet PnL:       token activity and portfolio value for any wallet
 
 To add paid access gating later:
   1. In Streamlit Cloud dashboard → Secrets, add:
@@ -35,120 +35,267 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
 
-    html, body, [class*="css"] {
-        font-family: 'Space Grotesk', sans-serif !important;
-        background-color: #F5EFE4 !important;
-        color: #1C1208 !important;
-    }
+/* ── Base ── */
+html, body, [class*="css"] {
+    font-family: 'Space Grotesk', sans-serif !important;
+}
+.main { background-color: #F5EFE4 !important; }
+.main .block-container {
+    background-color: #F5EFE4 !important;
+    padding-top: 1.5rem !important;
+    max-width: 860px !important;
+}
 
-    /* Sidebar */
-    [data-testid="stSidebar"] {
-        background-color: #1C1208 !important;
-    }
-    [data-testid="stSidebar"] * {
-        color: #a89060 !important;
-    }
-    [data-testid="stSidebar"] .stTextInput input {
-        background: #261a08 !important;
-        border: 1px solid #3a2a10 !important;
-        color: #a89060 !important;
-        font-family: 'Space Mono', monospace !important;
-    }
-    [data-testid="stSidebar"] label {
-        color: #6a5030 !important;
-        font-size: 0.7rem !important;
-        letter-spacing: 0.12em !important;
-        text-transform: uppercase !important;
-    }
+/* ── Sidebar ── */
+[data-testid="stSidebar"] {
+    background-color: #1C1208 !important;
+}
+[data-testid="stSidebar"] > div { background-color: #1C1208 !important; }
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] div { color: #a89060 !important; }
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 { color: #D4C4A0 !important; }
+[data-testid="stSidebar"] .stTextInput input {
+    background: #261a08 !important;
+    border: 1px solid #3a2a10 !important;
+    color: #a89060 !important;
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.75rem !important;
+}
+[data-testid="stSidebar"] label {
+    color: #6a5030 !important;
+    font-size: 0.65rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+}
+[data-testid="stSidebar"] .stCheckbox label {
+    color: #8a7050 !important;
+    font-size: 0.75rem !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+[data-testid="stSidebar"] hr { border-color: #3a2a10 !important; }
+[data-testid="stSidebar"] a { color: #8AAA30 !important; }
+[data-testid="stSidebar"] .stCaption { color: #6a5030 !important; }
 
-    /* Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        background-color: #EDE5D4 !important;
-        border-bottom: 1px solid #C8B898 !important;
-        gap: 0 !important;
-    }
-    .stTabs [data-baseweb="tab"] {
-        background-color: transparent !important;
-        color: #8a7050 !important;
-        font-size: 0.75rem !important;
-        font-weight: 500 !important;
-        padding: 12px 16px !important;
-        border-bottom: 2px solid transparent !important;
-    }
-    .stTabs [aria-selected="true"] {
-        color: #4A5C2A !important;
-        border-bottom: 2px solid #6A8030 !important;
-        background-color: transparent !important;
-    }
+/* ── Tabs ── */
+.stTabs [data-baseweb="tab-list"] {
+    background-color: #EDE5D4 !important;
+    border-bottom: 1px solid #C8B898 !important;
+    gap: 0 !important;
+}
+.stTabs [data-baseweb="tab"] {
+    background-color: transparent !important;
+    color: #8a7050 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 500 !important;
+    padding: 10px 14px !important;
+    border-bottom: 2px solid transparent !important;
+    letter-spacing: 0.03em !important;
+}
+.stTabs [data-baseweb="tab"]:hover { color: #4A5C2A !important; }
+.stTabs [aria-selected="true"] {
+    color: #4A5C2A !important;
+    border-bottom-color: #6A8030 !important;
+    background-color: transparent !important;
+    font-weight: 600 !important;
+}
+.stTabs [data-baseweb="tab-panel"] {
+    background-color: #F5EFE4 !important;
+    padding-top: 1.5rem !important;
+}
 
-    /* Main content area */
-    .main .block-container {
-        background-color: #F5EFE4 !important;
-        padding-top: 2rem !important;
-    }
+/* ── Headings ── */
+h1, h2, h3 {
+    font-family: 'Space Grotesk', sans-serif !important;
+    color: #1C1208 !important;
+    font-weight: 600 !important;
+}
+h1 { font-size: 1.4rem !important; }
+h2 { font-size: 1.15rem !important; }
+h3 { font-size: 1rem !important; }
+p, li { color: #2C1A0E; }
 
-    /* Buttons */
-    .stButton > button {
-        background-color: #3D5018 !important;
-        color: #C8D880 !important;
-        border: none !important;
-        font-family: 'Space Grotesk', sans-serif !important;
-        font-size: 0.8rem !important;
-        letter-spacing: 0.05em !important;
-        border-radius: 5px !important;
-    }
-    .stButton > button:hover {
-        background-color: #4A6020 !important;
-    }
+/* ── Buttons ── */
+.stButton > button {
+    background-color: #3D5018 !important;
+    color: #C8D880 !important;
+    border: none !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    border-radius: 5px !important;
+    padding: 0.45rem 1rem !important;
+}
+.stButton > button:hover { background-color: #4A6020 !important; filter: brightness(1.05); }
+.stButton > button:active { background-color: #2E3C12 !important; }
+.stButton > button[disabled] { background-color: #6a5030 !important; color: #a89060 !important; opacity: 0.5 !important; }
+.stButton > button[kind="primary"] { background-color: #3D5018 !important; }
 
-    /* Metrics */
-    [data-testid="metric-container"] {
-        background-color: #EDE5D4 !important;
-        border: 1px solid #C8B898 !important;
-        border-radius: 6px !important;
-        padding: 12px !important;
-    }
-    [data-testid="metric-container"] label {
-        font-size: 0.65rem !important;
-        letter-spacing: 0.12em !important;
-        text-transform: uppercase !important;
-        color: #8a7050 !important;
-    }
-    [data-testid="metric-container"] [data-testid="stMetricValue"] {
-        font-family: 'Space Mono', monospace !important;
-        color: #1C1208 !important;
-    }
+/* ── Download buttons ── */
+.stDownloadButton > button {
+    background-color: transparent !important;
+    color: #6A8030 !important;
+    border: 1px solid #8AAA30 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 0.75rem !important;
+    border-radius: 5px !important;
+}
+.stDownloadButton > button:hover { background-color: #EDE5D4 !important; }
 
-    /* Dataframes */
-    .stDataFrame {
-        background-color: #EDE5D4 !important;
-        border: 1px solid #C8B898 !important;
-        border-radius: 6px !important;
-    }
+/* ── Metrics ── */
+[data-testid="metric-container"] {
+    background-color: #EDE5D4 !important;
+    border: 1px solid #C8B898 !important;
+    border-radius: 6px !important;
+    padding: 0.75rem 1rem !important;
+}
+[data-testid="metric-container"] label {
+    font-size: 0.62rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: #8a7050 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+}
+[data-testid="stMetricValue"] {
+    font-family: 'Space Mono', monospace !important;
+    color: #1C1208 !important;
+    font-size: 1.4rem !important;
+}
+[data-testid="stMetricDelta"] { font-size: 0.72rem !important; }
 
-    /* Progress bar */
-    .stProgress > div > div {
-        background-color: #6A8030 !important;
-    }
+/* ── Dataframes ── */
+[data-testid="stDataFrame"] {
+    border: 1px solid #C8B898 !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+    background: #EDE5D4 !important;
+}
+[data-testid="stDataFrame"] th {
+    background-color: #E0D4BC !important;
+    color: #5a3e20 !important;
+    font-size: 0.65rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+}
+[data-testid="stDataFrame"] td {
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.72rem !important;
+    color: #1C1208 !important;
+    background-color: #F0E8D8 !important;
+}
+[data-testid="stDataFrame"] tr:nth-child(even) td { background-color: #EDE5D4 !important; }
 
-    /* Sliders */
-    .stSlider [data-baseweb="slider"] [role="slider"] {
-        background-color: #4A5C2A !important;
-    }
+/* ── Progress bar ── */
+.stProgress > div > div { background-color: #6A8030 !important; }
+.stProgress > div { background-color: #C8B898 !important; }
 
-    /* Info/success/error boxes */
-    .stAlert {
-        background-color: #EDE5D4 !important;
-        border-left-color: #6A8030 !important;
-        color: #1C1208 !important;
-    }
+/* ── Sliders ── */
+[data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"] {
+    background-color: #4A5C2A !important;
+    border-color: #6A8030 !important;
+}
+[data-testid="stSlider"] [data-baseweb="slider"] div[data-testid="stTickBar"] { color: #8a7050 !important; }
 
-    code { font-size: 0.75rem !important; font-family: 'Space Mono', monospace !important; }
-    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; color: #1C1208 !important; }
+/* ── File uploader ── */
+[data-testid="stFileUploader"] {
+    background-color: #EDE5D4 !important;
+    border: 1px dashed #C8B898 !important;
+    border-radius: 6px !important;
+}
+[data-testid="stFileUploader"] label { color: #5a3e20 !important; }
+
+/* ── Radio buttons ── */
+[data-testid="stRadio"] label { color: #2C1A0E !important; font-size: 0.8rem !important; }
+[data-testid="stRadio"] [data-baseweb="radio"] div:first-child { border-color: #8AAA30 !important; }
+
+/* ── Selectbox / text input ── */
+.stTextInput input, .stSelectbox select, .stNumberInput input {
+    background-color: #EDE5D4 !important;
+    border: 1px solid #C8B898 !important;
+    color: #1C1208 !important;
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.8rem !important;
+    border-radius: 5px !important;
+}
+.stTextInput input:focus, .stNumberInput input:focus {
+    border-color: #6A8030 !important;
+    box-shadow: 0 0 0 2px rgba(106,128,48,0.2) !important;
+}
+.stTextInput label, .stSelectbox label, .stNumberInput label {
+    color: #5a3e20 !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+}
+
+/* ── Expanders ── */
+[data-testid="stExpander"] {
+    border: 1px solid #C8B898 !important;
+    border-radius: 6px !important;
+    background-color: #EDE5D4 !important;
+}
+[data-testid="stExpander"] summary {
+    color: #3a2a10 !important;
+    font-size: 0.82rem !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+}
+[data-testid="stExpander"] summary:hover { color: #1C1208 !important; }
+
+/* ── Alerts / info boxes ── */
+[data-testid="stAlert"] {
+    background-color: #E8E0CC !important;
+    border-left: 3px solid #6A8030 !important;
+    color: #2C1A0E !important;
+    border-radius: 0 5px 5px 0 !important;
+}
+[data-testid="stAlert"][data-baseweb="notification"][kind="error"] {
+    border-left-color: #A03020 !important;
+}
+[data-testid="stAlert"][data-baseweb="notification"][kind="success"] {
+    border-left-color: #4A8020 !important;
+}
+.stInfo { border-left-color: #4A6090 !important; }
+
+/* ── Code blocks ── */
+code {
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.72rem !important;
+    background-color: #E0D4BC !important;
+    color: #3a2a10 !important;
+    padding: 1px 5px !important;
+    border-radius: 3px !important;
+}
+
+/* ── Caption / small text ── */
+.stCaption { color: #8a7050 !important; font-size: 0.72rem !important; }
+
+/* ── Horizontal rule ── */
+hr { border-color: #C8B898 !important; }
+
+/* ── Checkbox ── */
+[data-testid="stCheckbox"] label { color: #2C1A0E !important; font-size: 0.8rem !important; }
+
+/* ── Conviction score panels (Tab 6 inline HTML) ── */
+.cs-score-panel {
+    background: #EDE5D4;
+    border: 1px solid #C8B898;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+}
 </style>
 """, unsafe_allow_html=True)
+
 
 # ── constants ─────────────────────────────────────────────────────────────────
 COHORT_BRACKETS = [
@@ -167,39 +314,23 @@ SKIP_TOKENS = {
 
 MAX_WALLETS = 150
 
-# Candidate column names commonly used in Solscan / Birdeye / Dexscreener holder exports
 ADDRESS_COL_CANDIDATES = [
     "Account", "Wallet Address", "Wallet", "Address", "Owner", "owner", "address", "wallet",
 ]
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Known exchange / CEX hot wallets on Solana — excluded from Whale Pressure
-# Add more as you encounter them
-# ─────────────────────────────────────────────────────────────────────────────
 EXCHANGE_WALLETS = {
-    # Binance
     "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
     "5tzFkiKscXHK5ZXCGbGuEgkrUjDA9b6AXetFnq5SxFBP",
-    # Coinbase
     "GJRs4FwHtemZ5ZE9x3FNvJ8TMwitKTh21yxdRPqn7npE",
     "H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS",
-    # OKX
     "FWznbcNXWQuHTawe9RxvQ2LdCENssh12dsznf4RiouN5",
-    # Kraken
     "AC5RDfQFmDS1deWZos921JfqscXdByf8BKHs5ACWjtW2",
-    # Bybit
     "2AQdpHJ2JpcEgPiATUXjQxA8QmafFegfQwSLWSprPicm",
-    # KuCoin
     "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
-    # Gate.io
     "8i5HqznCcCPaFLXyUNtPNM1sPQSCyR7D7BQYUURNE2iV",
-    # Bitfinex
     "2ojv9BAiHUrvsm9gxDe7fJSzbNZSJcxZvf8dqmWGHG8S",
-    # MEXC
     "Fc8SF1XqMqmxFrszJNAEKMbW8V6MNrDsmW5sFt2E9wfB",
-    # Raydium AMM vaults (programmatic — often noise)
     "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1",
-    # Jupiter aggregator
     "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
 }
 
@@ -458,7 +589,6 @@ PRESET_WALLETS = [
 #         st.stop()
 # check_access()
 # ══════════════════════════════════════════════════════════════════════════════
-
 
 # ── shared API helpers ────────────────────────────────────────────────────────
 def get_assets(wallet: str, helius_url: str) -> list:
@@ -804,13 +934,36 @@ def score_label(score: float) -> str:
     if score >= -70: return "🟠 Distributing"
     return "🔴 Heavy Distribution"
 
-
-# ── global sidebar: API key + remember me ────────────────────────────────────
+# ── CabalScan sidebar ─────────────────────────────────────────────────────────
 with st.sidebar:
-    st.image("logo.png", use_container_width=True)
-    st.markdown("---")
-    # ... rest of your sidebar code unchanged
 
+    # Logo SVG inline — matches the oscilloscope brand mark
+    st.markdown("""
+<div style="padding: 4px 0 16px 0; border-bottom: 1px solid #3a2a10; margin-bottom: 16px;">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <div style="background:#2a3a12; border:2px solid #3D2C0A; border-radius:6px;
+                width:44px; height:44px; display:flex; align-items:center;
+                justify-content:center; flex-shrink:0;">
+      <svg width="28" height="22" viewBox="0 0 28 22" fill="none">
+        <polyline points="1,14 5,14 8,6 11,18 14,10 17,16 20,8 23,14 27,14"
+                  stroke="#8AAA30" stroke-width="1.6" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="1" y1="14" x2="27" y2="14" stroke="#4a6018" stroke-width="0.5"/>
+      </svg>
+    </div>
+    <div style="line-height:1.1;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:18px;
+                  font-weight:600; color:#D4C4A0; letter-spacing:-0.3px;">cabal</div>
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:18px;
+                  font-weight:600; color:#7A8C3A; letter-spacing:-0.3px;">scan</div>
+      <div style="font-size:8px; color:#6a5030; letter-spacing:2px;
+                  text-transform:uppercase; margin-top:1px;">crypto market scanner</div>
+    </div>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
+    # localStorage bridge — saves key client-side only
     components.html("""
 <script>
 (function() {
@@ -856,10 +1009,17 @@ window.parent.postMessage({type: 'clear_helius_key'}, '*');
 """, height=0)
 
     if not helius_key:
-        st.info("💡 Saved key auto-fills after page load.")
+        st.markdown("""
+<p style="font-size:0.72rem; color:#6a5030; margin:4px 0 0;">
+  💡 Key saved locally — auto-fills on reload
+</p>""", unsafe_allow_html=True)
 
-    st.markdown("---")
-    st.caption("Get a free key at [helius.dev](https://helius.dev)")
+    st.markdown("<hr style='border-color:#3a2a10; margin:16px 0;'>", unsafe_allow_html=True)
+    st.markdown("""
+<p style="font-size:0.65rem; color:#6a5030; letter-spacing:0.08em; margin:0;">
+  FREE KEY → <a href="https://helius.dev" target="_blank"
+  style="color:#8AAA30;">helius.dev</a>
+</p>""", unsafe_allow_html=True)
 
 
 HELIUS_URL = f"https://mainnet.helius-rpc.com/?api-key={helius_key.strip()}" if helius_key else ""
@@ -867,8 +1027,8 @@ HELIUS_URL = f"https://mainnet.helius-rpc.com/?api-key={helius_key.strip()}" if 
 
 # ── tabs ──────────────────────────────────────────────────────────────────────
 tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
-    "🐋 Cohort Analyzer",
-    "🔍 Whale Overlap",
+    "🐋 Cohort",
+    "🔍 Overlap",
     "📅 Recent Buys",
     "📌 Watchlist",
     "🤝 Common Holders",
@@ -876,10 +1036,6 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
     "💰 Wallet PnL",
 ])
 
-
-# ══════════════════════════════════════════════════════════════════════════════
-#  TAB 1 — COHORT ANALYZER
-# ══════════════════════════════════════════════════════════════════════════════
 with tab1:
     st.header("Cohort Analyzer")
     st.caption("Classify token holders by total wallet net worth.")
