@@ -28,15 +28,125 @@ from datetime import datetime, timezone, timedelta
 
 # ── page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Solana Wallet Intel",
-    page_icon="🔬",
+    page_title="CabalScan",
+    page_icon="📡",
     layout="centered",
 )
 
 st.markdown("""
 <style>
-    .stProgress > div > div { background-color: #89b4fa; }
-    code { font-size: 0.78rem; }
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Space Grotesk', sans-serif !important;
+        background-color: #F5EFE4 !important;
+        color: #1C1208 !important;
+    }
+
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: #1C1208 !important;
+    }
+    [data-testid="stSidebar"] * {
+        color: #a89060 !important;
+    }
+    [data-testid="stSidebar"] .stTextInput input {
+        background: #261a08 !important;
+        border: 1px solid #3a2a10 !important;
+        color: #a89060 !important;
+        font-family: 'Space Mono', monospace !important;
+    }
+    [data-testid="stSidebar"] label {
+        color: #6a5030 !important;
+        font-size: 0.7rem !important;
+        letter-spacing: 0.12em !important;
+        text-transform: uppercase !important;
+    }
+
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        background-color: #EDE5D4 !important;
+        border-bottom: 1px solid #C8B898 !important;
+        gap: 0 !important;
+    }
+    .stTabs [data-baseweb="tab"] {
+        background-color: transparent !important;
+        color: #8a7050 !important;
+        font-size: 0.75rem !important;
+        font-weight: 500 !important;
+        padding: 12px 16px !important;
+        border-bottom: 2px solid transparent !important;
+    }
+    .stTabs [aria-selected="true"] {
+        color: #4A5C2A !important;
+        border-bottom: 2px solid #6A8030 !important;
+        background-color: transparent !important;
+    }
+
+    /* Main content area */
+    .main .block-container {
+        background-color: #F5EFE4 !important;
+        padding-top: 2rem !important;
+    }
+
+    /* Buttons */
+    .stButton > button {
+        background-color: #3D5018 !important;
+        color: #C8D880 !important;
+        border: none !important;
+        font-family: 'Space Grotesk', sans-serif !important;
+        font-size: 0.8rem !important;
+        letter-spacing: 0.05em !important;
+        border-radius: 5px !important;
+    }
+    .stButton > button:hover {
+        background-color: #4A6020 !important;
+    }
+
+    /* Metrics */
+    [data-testid="metric-container"] {
+        background-color: #EDE5D4 !important;
+        border: 1px solid #C8B898 !important;
+        border-radius: 6px !important;
+        padding: 12px !important;
+    }
+    [data-testid="metric-container"] label {
+        font-size: 0.65rem !important;
+        letter-spacing: 0.12em !important;
+        text-transform: uppercase !important;
+        color: #8a7050 !important;
+    }
+    [data-testid="metric-container"] [data-testid="stMetricValue"] {
+        font-family: 'Space Mono', monospace !important;
+        color: #1C1208 !important;
+    }
+
+    /* Dataframes */
+    .stDataFrame {
+        background-color: #EDE5D4 !important;
+        border: 1px solid #C8B898 !important;
+        border-radius: 6px !important;
+    }
+
+    /* Progress bar */
+    .stProgress > div > div {
+        background-color: #6A8030 !important;
+    }
+
+    /* Sliders */
+    .stSlider [data-baseweb="slider"] [role="slider"] {
+        background-color: #4A5C2A !important;
+    }
+
+    /* Info/success/error boxes */
+    .stAlert {
+        background-color: #EDE5D4 !important;
+        border-left-color: #6A8030 !important;
+        color: #1C1208 !important;
+    }
+
+    code { font-size: 0.75rem !important; font-family: 'Space Mono', monospace !important; }
+    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; color: #1C1208 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -697,8 +807,9 @@ def score_label(score: float) -> str:
 
 # ── global sidebar: API key + remember me ────────────────────────────────────
 with st.sidebar:
-    st.title("🔬 Solana Wallet Intel")
+    st.image("logo.png", use_container_width=True)
     st.markdown("---")
+    # ... rest of your sidebar code unchanged
 
     components.html("""
 <script>
